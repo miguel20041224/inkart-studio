@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel administrador - InkArt Studio</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar('admin')}"></div>
+
+<div class="container page-content">
+    <div class="admin-header">
+        <h1 class="page-title"><i class="fas fa-cog"></i> Panel administrador</h1>
+        <a th:href="@{/admin/servicios/nuevo}" class="btn-primary"><i class="fas fa-plus"></i> Nuevo servicio</a>
+    </div>
+
+    <div th:if="${mensaje}" class="alert-success"><i class="fas fa-check-circle"></i> <span th:text="${mensaje}"></span></div>
+    <div th:if="${error}" class="alert-error"><i class="fas fa-exclamation-triangle"></i> <span th:text="${error}"></span></div>
+
+    <div class="admin-tabla">
+        <div class="admin-tabla-header">
+            <span>Imagen</span>
+            <span>Nombre</span>
+            <span>Precio</span>
+            <span>Tiempo</span>
+            <span>Tipo</span>
+            <span>Acciones</span>
+        </div>
+        <div th:each="s : ${servicios}" class="admin-tabla-row">
+            <img th:src="@{__${s.imagenUrl}__}" th:alt="${s.nombre}" class="admin-thumb" loading="lazy">
+            <span th:text="${s.nombre}"></span>
+            <span th:text="${s.precioFormateado}"></span>
+            <span th:text="${s.duracionMinutos} + ' min'"></span>
+            <span th:text="${s.tipo}"></span>
+            <div class="admin-acciones">
+                <a th:href="@{/admin/servicios/{id}/editar(id=${s.id})}" class="btn-secondary btn-small"><i class="fas fa-edit"></i> Editar</a>
+                <form th:action="@{/admin/servicios/{id}/eliminar(id=${s.id})}" method="post" class="form-inline"
+                      onsubmit="return confirm('¿Eliminar este servicio?');">
+                    <button type="submit" class="btn-eliminar btn-small"><i class="fas fa-trash"></i></button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<header th:fragment="navbar(active)" class="navbar">
+    <div class="navbar-brand">
+        <span class="logo-icon">🎨</span>
+        <a th:href="@{/}" class="logo-text">InkArt Studio</a>
+    </div>
+    <nav class="navbar-links">
+        <a th:href="@{/}" th:classappend="${active == 'inicio'} ? 'active' : ''"><i class="fas fa-home"></i> Inicio</a>
+        <a th:href="@{/carrito}" class="carrito-link" th:classappend="${active == 'carrito'} ? 'active' : ''" sec:authorize="isAuthenticated()">
+            <i class="fas fa-shopping-cart"></i> Carrito
+            <span class="badge" th:if="${totalItems != null and totalItems > 0}" th:text="${totalItems}"></span>
+        </a>
+        <a th:href="@{/admin/servicios}" sec:authorize="hasRole('ADMIN')"><i class="fas fa-cog"></i> Admin</a>
+        <a th:href="@{/login}" sec:authorize="!isAuthenticated()"><i class="fas fa-sign-in-alt"></i> Iniciar sesión</a>
+        <a th:href="@{/registro}" sec:authorize="!isAuthenticated()"><i class="fas fa-user-plus"></i> Registro</a>
+        <span sec:authorize="isAuthenticated()" class="nav-user"><i class="fas fa-user"></i> <span sec:authentication="name"></span></span>
+        <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()" class="nav-logout">
+            <button type="submit" class="btn-link-nav"><i class="fas fa-sign-out-alt"></i> Salir</button>
+        </form>
+    </nav>
+</header>
+</body>
+</html>

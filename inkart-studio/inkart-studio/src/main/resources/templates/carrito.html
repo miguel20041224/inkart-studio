@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrito - InkArt Studio</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar('carrito')}"></div>
+
+<div class="container page-content">
+    <h1 class="page-title"><i class="fas fa-shopping-cart"></i> Mi Carrito</h1>
+
+    <div th:if="${error}" class="alert-error">
+        <i class="fas fa-exclamation-triangle"></i> <span th:text="${error}"></span>
+    </div>
+
+    <!-- CARRITO VACÍO -->
+    <div th:if="${#lists.isEmpty(items)}" class="carrito-vacio">
+        <i class="fas fa-cart-arrow-down fa-4x"></i>
+        <p>Tu carrito está vacío</p>
+        <a th:href="@{/}" class="btn-primary">Ver Catálogo</a>
+    </div>
+
+    <!-- ITEMS DEL CARRITO -->
+    <div th:unless="${#lists.isEmpty(items)}">
+        <div class="carrito-tabla">
+            <div class="carrito-header">
+                <span>Servicio</span>
+                <span>Tatuador</span>
+                <span>Agenda</span>
+                <span>Sesiones (tiempo estimado)</span>
+                <span>Subtotal</span>
+                <span>Acciones</span>
+            </div>
+
+            <div th:each="item, iterStat : ${items}" class="carrito-row">
+                <div class="item-servicio">
+                    <img th:src="@{__${item.servicio.imagenUrl}__}"
+                         th:alt="${item.servicio.nombre}"
+                         class="item-img"
+                         loading="lazy" decoding="async">
+                    <div>
+                        <strong th:text="${item.servicio.nombre}"></strong>
+                        <small th:text="${item.servicio.tipo}"></small>
+                        <small th:text="${item.servicio.precioFormateado}"></small>
+                    </div>
+                </div>
+                <span th:text="${item.tatuador.nombre}"></span>
+                <span th:text="${item.resumenHorario}"></span>
+
+                <div class="carrito-cantidad-col">
+                    <form th:action="@{/carrito/editar}" method="post" class="form-inline">
+                        <input type="hidden" name="index" th:value="${iterStat.index}">
+                        <label class="label-sesiones">Sesiones (tiempo estimado):</label>
+                        <input type="number" name="cantidad" th:value="${item.cantidad}" min="1" max="5" class="input-cantidad-small">
+                        <button type="submit" class="btn-icon" title="Actualizar tiempo">Actualizar tiempo</button>
+                    </form>
+                    <small class="tiempo-total-line"
+                           th:text="|${item.servicio.duracionMinutos} × ${item.cantidad} = ${item.servicio.duracionTotalMinutos(item.cantidad)} min|">
+                    </small>
+                </div>
+
+                <span class="subtotal" th:text="${item.subtotalFormateado}"></span>
+
+                <!-- Eliminar -->
+                <form th:action="@{/carrito/eliminar}" method="post">
+                    <input type="hidden" name="index" th:value="${iterStat.index}">
+                    <button type="submit" class="btn-eliminar" title="Eliminar"><i class="fas fa-trash"></i></button>
+                </form>
+            </div>
+        </div>
+
+        <!-- TOTAL Y ACCIONES -->
+        <div class="carrito-footer">
+            <div class="total-box">
+                <span>Total General:</span>
+                <span class="total-precio" th:text="${total}"></span>
+            </div>
+            <div class="carrito-acciones">
+                <a th:href="@{/}" class="btn-secondary"><i class="fas fa-arrow-left"></i> Seguir Comprando</a>
+                <a th:href="@{/reserva}" class="btn-primary"><i class="fas fa-calendar-check"></i> Confirmar Reserva</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

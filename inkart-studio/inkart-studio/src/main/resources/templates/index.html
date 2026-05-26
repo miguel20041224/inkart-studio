@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InkArt Studio - Tatuajes</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+
+<div th:replace="~{fragments/navbar :: navbar('inicio')}"></div>
+
+
+<section class="hero">
+    <div class="hero-content">
+        <h1>Tu Arte en la Piel</h1>
+        <p>Diseños únicos, tatuadores expertos. Reserva tu cita hoy.</p>
+        <a href="#catalogo" class="btn-hero">Ver Catálogo</a>
+    </div>
+</section>
+
+
+<div th:if="${mensaje}" class="alert-success">
+    <i class="fas fa-check-circle"></i> <span th:text="${mensaje}"></span>
+</div>
+<div th:if="${error}" class="alert-error">
+    <i class="fas fa-exclamation-triangle"></i> <span th:text="${error}"></span>
+</div>
+<div th:if="${reservaConfirmada}" class="alert-success">
+    <i class="fas fa-check-circle"></i> ¡Tu reserva fue confirmada exitosamente! Nos contactaremos pronto.
+</div>
+
+
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">Nuestros Artistas</h2>
+        <div class="tatuadores-grid">
+            <div th:each="tatuador : ${tatuadores}" class="tatuador-card">
+                <img th:src="@{__${tatuador.imagenUrl}__}"
+                     th:alt="${tatuador.nombre}"
+                     class="tatuador-img"
+                     width="120" height="120"
+                     loading="lazy" decoding="async">
+                <h3 th:text="${tatuador.nombre}"></h3>
+                <p class="especialidad" th:text="${tatuador.especialidad}"></p>
+                <p class="experiencia"><i class="fas fa-star"></i> <span th:text="${tatuador.aniosExperiencia}"></span> años de experiencia</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<section class="section bg-dark" id="catalogo">
+    <div class="container">
+        <h2 class="section-title white">Catálogo de Servicios</h2>
+        <div class="servicios-grid">
+            <div th:each="servicio : ${servicios}" class="servicio-card">
+                <div class="servicio-img-wrapper">
+                    <img th:src="@{__${servicio.imagenUrl}__}"
+                         th:alt="${servicio.nombre}"
+                         class="servicio-img"
+                         loading="lazy" decoding="async">
+                    <span class="tipo-badge" th:text="${servicio.tipo}"></span>
+                </div>
+                <div class="servicio-info">
+                    <h3 th:text="${servicio.nombre}"></h3>
+                    <div class="servicio-meta">
+                        <span class="precio" th:text="${servicio.precioFormateado}"></span>
+                        <span class="duracion"><i class="fas fa-clock"></i> <span th:text="${servicio.duracionMinutos}"></span> min</span>
+                    </div>
+
+                    <p sec:authorize="!isAuthenticated()" class="auth-required">
+                        <a th:href="@{/login}">Inicia sesión</a> para agregar al panel de reservas.
+                    </p>
+
+                    <!-- FORMULARIO AGREGAR AL CARRITO -->
+                    <form sec:authorize="isAuthenticated()" th:action="@{/carrito/agregar}" method="post" class="form-carrito">
+                        <input type="hidden" name="servicioId" th:value="${servicio.id}">
+
+                        <div class="form-row">
+                            <label>Tatuador:</label>
+                            <select name="tatuadorId" required>
+                                <option value="">-- Seleccionar --</option>
+                                <option th:each="t : ${tatuadores}" th:value="${t.id}" th:text="${t.nombre}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-row">
+                            <label>Fecha (lun–vie):</label>
+                            <select name="fechaCita" required>
+                                <option value="">-- Día --</option>
+                                <option th:each="f : ${fechasLaborables}"
+                                        th:value="${f}"
+                                        th:text="${f}">
+                                </option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <label>Hora de inicio:</label>
+                            <select name="horaInicio" required>
+                                <option value="">-- Hora --</option>
+                            </select>
+                            <small class="hint hora-disponibilidad-msg" style="display:none; color:#e74c3c;">
+                                No hay horarios disponibles para esta combinación
+                            </small>
+                            <small class="hint">* La disponibilidad se calcula con la duración del servicio: no se permiten solapes. Jornada 08:00–18:00.</small>
+                        </div>
+
+                        <div class="form-row">
+                            <label>Cantidad:</label>
+                            <input type="number" name="cantidad" value="1" min="1"
+                                    th:max="${tattooService.getMaxCantidadCatalogo(servicio.id)}"
+                                    class="input-cantidad">
+                        </div>
+
+                        <button type="submit" class="btn-agregar">
+                            <i class="fas fa-cart-plus"></i> Agregar al Carrito
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.form-carrito').forEach(function (form) {
+        var servicioId = form.querySelector('input[name="servicioId"]').value;
+        var tatuadorSelect = form.querySelector('select[name="tatuadorId"]');
+        var fechaSelect = form.querySelector('select[name="fechaCita"]');
+        var cantidadInput = form.querySelector('input[name="cantidad"]');
+        var horaSelect = form.querySelector('select[name="horaInicio"]');
+        var msgSinHorarios = form.querySelector('.hora-disponibilidad-msg');
+
+        function formatearHora(hora) {
+            if (typeof hora === 'string' && hora.length >= 5) {
+                return hora.substring(0, 5);
+            }
+            return hora;
+        }
+
+        function actualizarHorarios() {
+            var tatuadorId = tatuadorSelect.value;
+            var fecha = fechaSelect.value;
+            var cantidad = cantidadInput.value || '1';
+
+            horaSelect.innerHTML = '<option value="">-- Hora --</option>';
+            msgSinHorarios.style.display = 'none';
+            horaSelect.disabled = false;
+
+            if (!tatuadorId || !fecha) {
+                return;
+            }
+
+            var url = '/disponibilidad?tatuadorId=' + encodeURIComponent(tatuadorId)
+                + '&servicioId=' + encodeURIComponent(servicioId)
+                + '&fecha=' + encodeURIComponent(fecha)
+                + '&cantidad=' + encodeURIComponent(cantidad);
+
+            fetch(url)
+                .then(function (response) {
+                    if (!response.ok) {
+                        throw new Error('Error al consultar disponibilidad');
+                    }
+                    return response.json();
+                })
+                .then(function (horas) {
+                    horaSelect.innerHTML = '<option value="">-- Hora --</option>';
+                    if (!horas || horas.length === 0) {
+                        msgSinHorarios.style.display = 'block';
+                        horaSelect.disabled = true;
+                        return;
+                    }
+                    horas.forEach(function (hora) {
+                        var option = document.createElement('option');
+                        option.value = hora;
+                        option.textContent = formatearHora(hora);
+                        horaSelect.appendChild(option);
+                    });
+                })
+                .catch(function () {
+                    msgSinHorarios.textContent = 'No hay horarios disponibles para esta combinación';
+                    msgSinHorarios.style.display = 'block';
+                    horaSelect.disabled = true;
+                });
+        }
+
+        tatuadorSelect.addEventListener('change', actualizarHorarios);
+        fechaSelect.addEventListener('change', actualizarHorarios);
+        cantidadInput.addEventListener('change', actualizarHorarios);
+        cantidadInput.addEventListener('input', actualizarHorarios);
+    });
+});
+</script>
+
+</body>
+</html>

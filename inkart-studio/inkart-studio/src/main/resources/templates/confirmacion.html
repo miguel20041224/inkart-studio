@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmación de sesión - InkArt Studio</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar('')}"></div>
+
+<div class="container page-content">
+    <div class="factura">
+        <div class="factura-header">
+            <div class="factura-logo">
+                <span class="logo-icon-big">🎨</span>
+                <div>
+                    <h1>InkArt Studio</h1>
+                    <p>Confirmación de sesión</p>
+                </div>
+            </div>
+            <div class="factura-num">
+                <h2>RESERVA CONFIRMADA</h2>
+                <p>Guardada en la base de datos</p>
+            </div>
+        </div>
+
+        <div class="factura-divider"></div>
+
+        <h3 class="factura-subtitle"><i class="fas fa-list"></i> Servicios reservados</h3>
+        <table class="factura-tabla">
+            <thead>
+                <tr>
+                    <th>Servicio</th>
+                    <th>Tatuador</th>
+                    <th>Fecha y horario</th>
+                    <th>Tiempo estimado</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="item : ${itemsConfirmados}">
+                    <td th:text="${item.servicio.nombre}"></td>
+                    <td th:text="${item.tatuador.nombre}"></td>
+                    <td th:text="${item.resumenHorario}"></td>
+                    <td th:text="${item.servicio.duracionMinutos * item.cantidad} + ' min'"></td>
+                    <td th:text="${item.subtotalFormateado}"></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="factura-resumen">
+            <p><strong>Tiempo total estimado:</strong> <span th:text="${tiempoTotalConfirmado}"></span> minutos</p>
+            <div class="factura-total">
+                <span>TOTAL GENERAL:</span>
+                <span class="factura-total-precio" th:text="${totalConfirmado}"></span>
+            </div>
+        </div>
+
+        <div class="factura-acciones">
+            <a th:href="@{/}" class="btn-primary"><i class="fas fa-home"></i> Volver al inicio</a>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

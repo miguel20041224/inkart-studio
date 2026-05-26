@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${tituloFormulario} + ' - InkArt Studio'">Servicio</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar('admin')}"></div>
+
+<div class="container page-content">
+    <h1 class="page-title" th:text="${tituloFormulario}"></h1>
+    <div th:if="${error}" class="alert-error"><span th:text="${error}"></span></div>
+
+    <form th:action="@{/admin/servicios/guardar}" method="post" class="admin-form">
+        <input type="hidden" name="id" th:value="${servicio.id}" th:if="${servicio.id != null}">
+
+        <div class="form-row">
+            <label for="nombre">Nombre del diseño</label>
+            <input type="text" id="nombre" name="nombre" th:value="${servicio.nombre}" required>
+        </div>
+        <div class="form-row">
+            <label for="precio">Precio (COP)</label>
+            <input type="number" id="precio" name="precio" th:value="${servicio.precio}" min="1" required>
+        </div>
+        <div class="form-row">
+            <label for="duracionMinutos">Tiempo estimado (minutos)</label>
+            <input type="number" id="duracionMinutos" name="duracionMinutos" th:value="${servicio.duracionMinutos}" min="1" required>
+        </div>
+        <div class="form-row">
+            <label for="tipo">Tipo de tatuaje</label>
+            <input type="text" id="tipo" name="tipo" th:value="${servicio.tipo}" required>
+        </div>
+        <div class="form-row">
+            <label for="imagenUrl">URL de imagen (ej. /images/nombre.jpg)</label>
+            <input type="text" id="imagenUrl" name="imagenUrl" th:value="${servicio.imagenUrl}" required>
+        </div>
+
+        <div class="form-actions">
+            <a th:href="@{/admin/servicios}" class="btn-secondary">Cancelar</a>
+            <button type="submit" class="btn-primary">Guardar</button>
+        </div>
+    </form>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

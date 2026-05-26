@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reserva - InkArt Studio</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar('carrito')}"></div>
+
+<div class="container page-content">
+    <div class="factura">
+        <!-- ENCABEZADO FACTURA -->
+        <div class="factura-header">
+            <div class="factura-logo">
+                <span class="logo-icon-big">🎨</span>
+                <div>
+                    <h1>InkArt Studio</h1>
+                    <p>Medellín, Colombia</p>
+                </div>
+            </div>
+            <div class="factura-num">
+                <h2>RESERVA CONFIRMADA</h2>
+                <p>Fecha: <span th:text="${#dates.format(new java.util.Date(), 'dd/MM/yyyy HH:mm')}"></span></p>
+            </div>
+        </div>
+
+        <div class="factura-divider"></div>
+
+        <!-- DETALLE DE SERVICIOS -->
+        <h3 class="factura-subtitle"><i class="fas fa-list"></i> Detalle de Servicios</h3>
+
+        <table class="factura-tabla">
+            <thead>
+                <tr>
+                    <th>Servicio</th>
+                    <th>Tipo</th>
+                    <th>Tatuador</th>
+                    <th>Horario (inicio → fin)</th>
+                    <th>Duración total</th>
+                    <th>Cant.</th>
+                    <th>Precio Unit.</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="item : ${items}">
+                    <td th:text="${item.servicio.nombre}"></td>
+                    <td><span class="tipo-badge-small" th:text="${item.servicio.tipo}"></span></td>
+                    <td th:text="${item.tatuador.nombre}"></td>
+                    <td th:text="${item.resumenHorario}"></td>
+                    <td th:text="${item.servicio.duracionMinutos * item.cantidad} + ' min'"></td>
+                    <td th:text="${item.cantidad}"></td>
+                    <td th:text="${item.servicio.precioFormateado}"></td>
+                    <td class="subtotal-cell" th:text="${item.subtotalFormateado}"></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="factura-resumen">
+            <p><strong>Tiempo total estimado:</strong> <span th:text="${tiempoTotal}"></span> minutos</p>
+        </div>
+
+        <!-- TOTAL -->
+        <div class="factura-total">
+            <span>TOTAL A PAGAR:</span>
+            <span class="factura-total-precio" th:text="${total}"></span>
+        </div>
+
+        <div class="factura-divider"></div>
+
+        <!-- NOTA -->
+        <div class="factura-nota">
+            <i class="fas fa-info-circle"></i>
+            <p>Por favor preséntate 10 minutos antes de tu cita. Trae tu documento de identidad.
+               Para cancelaciones, contáctanos con al menos 24 horas de anticipación.</p>
+        </div>
+
+        <!-- ACCIONES -->
+        <div class="factura-acciones">
+            <a th:href="@{/carrito}" class="btn-secondary"><i class="fas fa-arrow-left"></i> Volver al Carrito</a>
+            <form th:action="@{/reserva/confirmar}" method="post" style="display:inline;">
+                <button type="submit" class="btn-primary"><i class="fas fa-check-circle"></i> Finalizar Reserva</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>
